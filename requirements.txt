@@ -1,0 +1,3 @@
+matlabengine==24.2.2
+streamlit==1.67.0
+optuna>=3.0.0
