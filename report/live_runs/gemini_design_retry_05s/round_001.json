@@ -1,0 +1,74 @@
+{
+  "status": "completed",
+  "instructions": "Replay of a previously saved proposal; no API request.",
+  "max_output_tokens": 4096,
+  "requested_model": "replay",
+  "candidate": {
+    "expression": [
+      "soc",
+      "mean",
+      "sub",
+      "gain",
+      "mul"
+    ],
+    "gain_amps_per_soc": 5.0,
+    "max_current_amps": 2.5,
+    "explanation": "Applies a corrective current proportional to the difference between the cell state of charge and the mean state of charge of all cells."
+  },
+  "actual_model": "gemini-3.5-flash-lite",
+  "source_design_sha256": "37a12992603ebebb06ac93bc7d19d8e2640e67891f527f84a842c8890aed1b33",
+  "metrics": {
+    "gain_amps_per_soc": 5,
+    "max_current_amps": 2.5,
+    "stop_time_s": 0.5,
+    "initial_soc": [
+      0.8999999999999999,
+      0.78,
+      0.8600000000000001,
+      0.81
+    ],
+    "final_soc": [
+      0.8347390070524562,
+      0.8269208023876412,
+      0.834692513315274,
+      0.8347600553318688
+    ],
+    "final_spread": 0.007839252944227604,
+    "mean_soc_drop": 0.004721905478189847,
+    "balance_time_s": 0.09442569315715382,
+    "sustained_balance_time_s": 0.09442569315715382,
+    "warning_count": 5,
+    "warnings": [
+      {
+        "identifier": "Simulink:Solver:Warning",
+        "message": "Solver is encountering difficulty in simulating model 'Battery_Balancing_CSI5130' at time 0.0036656407472006429. Simulink will continue to simulate with warnings. Please check the model for errors.",
+        "simulation_time": 0.003665640747200643
+      },
+      {
+        "identifier": "Simulink:Solver:Warning",
+        "message": "Solver is encountering difficulty in simulating model 'Battery_Balancing_CSI5130' at time 0.0056486799563975612. Simulink will continue to simulate with warnings. Please check the model for errors.",
+        "simulation_time": 0.005648679956397561
+      },
+      {
+        "identifier": "Simulink:Solver:Warning",
+        "message": "Solver is encountering difficulty in simulating model 'Battery_Balancing_CSI5130' at time 0.0056486799563980894. Simulink will continue to simulate with warnings. Please check the model for errors.",
+        "simulation_time": 0.005648679956398089
+      },
+      {
+        "identifier": "Simulink:Solver:Warning",
+        "message": "Solver is encountering difficulty in simulating model 'Battery_Balancing_CSI5130' at time 0.0056486799563986176. Simulink will continue to simulate with warnings. Please check the model for errors.",
+        "simulation_time": 0.005648679956398618
+      },
+      {
+        "identifier": "Simulink:Solver:Warning",
+        "message": "Solver is encountering difficulty in simulating model 'Battery_Balancing_CSI5130' at time 0.0056486799563991458. Simulink will continue to simulate with warnings. Please check the model for errors.",
+        "simulation_time": 0.005648679956399146
+      }
+    ],
+    "elapsed_seconds": 575.7790337,
+    "soc_logging": "full resolution",
+    "other_logging_decimation": 100,
+    "controller": "candidate"
+  },
+  "simulation_file": "round_001.mat"
+}

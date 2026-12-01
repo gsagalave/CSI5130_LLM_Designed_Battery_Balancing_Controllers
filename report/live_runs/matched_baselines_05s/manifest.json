@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "controllers": ["rule", "nnls"],
+  "initial_soc": [0.90, 0.78, 0.86, 0.81],
+  "stop_time_s": 0.5,
+  "model_sha256": "50be1df395d32b1d8b10f9b15ad97806d64819cecd0a4ef456dbe078f52df739",
+  "evaluator_sha256": "0a007a6e51c8129b99ae77a7a5681410b4e3bdc84e1a1dcf4713d14164c6d6bc",
+  "matlab_version": "R2024b",
+  "solver": "ode23t",
+  "relative_tolerance": 0.0001,
+  "absolute_tolerance": 0.00001,
+  "maximum_step_s": 0.0001,
+  "parameter_note": "Gain 50 and cap 2.5 A are evaluator inputs for the inactive candidate branch; they do not tune either baseline.",
+  "execution_note": "Separate MATLAB batch processes ran the baselines concurrently. Initial SOC was explicitly set to the values used by the archived live runs.",
+  "raw_outputs": {
+    "nnls.mat": "c5f507a30906708ef811deb113ec07c3648fb5c746b7fabcb4cad4de604f41c1",
+    "rule.mat": "169c77649b4ec6b94340e8013f7b5d298e8b6c4d84c03b0df62d9ad530cf54b9"
+  },
+  "raw_output_location": "Local session workspace files/matched_baselines_20261130; not included in the repository."
+}
