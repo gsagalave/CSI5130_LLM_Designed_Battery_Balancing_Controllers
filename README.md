@@ -4,7 +4,7 @@ CSI-4130/5130 Artificial Intelligence - Course Project (Fall 2026)
 Author: Gaurav Agalave
 
 Status: Simulation pilot completed; report and presentation prepared. The
-recorded presentation still needs to be recorded, uploaded, and linked here.
+[recorded presentation and demo are available on YouTube](https://youtu.be/r28ISETP2zA).
 
 Current scope: Simulink is the evaluation model. A Python demo wrapper exists
 in `twin/simulator.py`, but it reuses nearby cached results or falls back to a
@@ -48,6 +48,7 @@ for the as-built scope and limitations.
 - [Final report (PDF)](report/LLM-Assisted%20Battery%20Cell%20Balancing%20Controllers.pdf) |
   [Editable report](report/final_report.md) |
   [Oakland-themed presentation](presentation/LLM-Assisted%20Battery%20Cell%20Balancing%20Controllers.pptx) |
+  [Recorded presentation and demo (YouTube)](https://youtu.be/r28ISETP2zA) |
   [Silent demo video](demo/LLM-Assisted%20Battery%20Cell%20Balancing%20Controllers%20-%20Silent%20Demo.mp4) |
   [Slide-by-slide speaker script](demo/speaker_script.md) |
   [Recording guide](demo/recording_guide.md).
@@ -62,8 +63,8 @@ for the as-built scope and limitations.
 - Instructor permission to combine the course work has been received.
   The validated Python twin, hardware validation, energy/heat metrics, and
   broader evaluation are not completed. The silent demo replays saved results
-  rather than performing a live API call or simulation. External video
-  recording and upload are pending.
+  rather than performing a live API call or simulation. The recorded
+  presentation and demo are linked above.
 - To rebuild the documents and slides, install `matplotlib`, `python-pptx`,
   and `reportlab`, then run `python report\generate_deliverables.py`.
 
