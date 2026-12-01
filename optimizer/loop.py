@@ -13,15 +13,15 @@ from pathlib import Path
 from typing import Any, Callable
 from ctypes import wintypes
 
-from optimizer.openrouter import (
+from optimizer.contracts import (
     INSTRUCTIONS,
     MAX_OUTPUT_TOKENS,
-    MODEL,
     ResponseError,
-    request_candidate,
     validate_candidate,
     validate_history,
 )
+from optimizer.gemini import MODEL as GEMINI_MODEL, request_candidate as request_gemini
+from optimizer.openrouter import MODEL as OPENROUTER_MODEL, request_candidate as request_openrouter
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,7 +75,7 @@ def run_rounds(
     stop_time: float,
     request: Callable[[list[dict[str, Any]]], tuple[dict[str, Any], dict[str, Any]]],
     evaluate: Callable[[dict[str, Any], float, Path], dict[str, Any]],
-    requested_model: str = MODEL,
+    requested_model: str = OPENROUTER_MODEL,
 ) -> list[dict[str, Any]]:
     if not 1 <= rounds <= 10:
         raise ValueError("Rounds must be between 1 and 10.")
@@ -141,29 +141,37 @@ def run_rounds(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", choices=("openrouter", "gemini"), default="openrouter")
     parser.add_argument("--rounds", type=int, required=True, help="Number of candidates, 1 to 10")
     parser.add_argument("--stop-time", type=float, required=True, help="Simulation seconds, greater than 0 and at most 0.5")
     parser.add_argument("--output-dir", type=Path, required=True, help="New directory for all run artifacts")
-    parser.add_argument("--provider", choices=("openrouter", "gemini"), default="openrouter")
-    parser.add_argument("--confirm-free-tier", action="store_true", help="Confirm the Gemini project uses the free tier")
-    parser.add_argument("--consent-google-data", action="store_true", help="Consent to sending the prompt and numeric feedback to Google")
+    parser.add_argument(
+        "--confirm-google-billing",
+        action="store_true",
+        help="Confirm that the Gemini model and API project billing tier are acceptable.",
+    )
+    parser.add_argument(
+        "--consent-google-data",
+        action="store_true",
+        help="Consent to send the fixed controller description and aggregate metrics to Google.",
+    )
     args = parser.parse_args(argv)
     if not 1 <= args.rounds <= 10 or not math.isfinite(args.stop_time) or not 0 < args.stop_time <= 0.5:
         parser.error("Use 1–10 rounds and a stop time greater than 0 and at most 0.5 seconds.")
-    if args.provider == "gemini" and not (args.confirm_free_tier and args.consent_google_data):
-        print("Gemini requires free-tier confirmation and consent to send the prompt and numeric feedback to Google.", file=sys.stderr)
-        return 1
     if args.provider == "gemini":
-        from optimizer.gemini import MODEL as requested_model
-        from optimizer.gemini import request_candidate as request_proposal
-        key_name = "GEMINI_API_KEY"
+        if not args.confirm_google_billing or not args.consent_google_data:
+            parser.error("Gemini requires --confirm-google-billing and --consent-google-data.")
+        requested_model = GEMINI_MODEL
+        key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
+        request = lambda previous: request_gemini(key, previous)
+        key_message = "GEMINI_API_KEY or GOOGLE_API_KEY is missing."
     else:
-        requested_model = MODEL
-        request_proposal = request_candidate
-        key_name = "OPENROUTER_API_KEY"
-    key = os.environ.get(key_name, "")
+        requested_model = OPENROUTER_MODEL
+        key = os.environ.get("OPENROUTER_API_KEY", "")
+        request = lambda previous: request_openrouter(key, previous)
+        key_message = "OPENROUTER_API_KEY is missing."
     if not key:
-        print(f"{key_name} is missing.", file=sys.stderr)
+        print(key_message, file=sys.stderr)
         return 1
     try:
         import matlab.engine
@@ -186,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         _write_record(manifest_path, manifest)
         try:
             engine = matlab.engine.start_matlab()
+            engine.cd(str(args.output_dir.resolve()), nargout=0)
             engine.addpath(str(MODEL_FILE.parent), nargout=0)
 
             def evaluate(candidate: dict[str, Any], stop_time: float, output: Path) -> dict[str, Any]:
@@ -206,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
             _write_record(manifest_path, manifest)
             history = run_rounds(
                 args.output_dir, args.rounds, args.stop_time,
-                lambda previous: request_proposal(key, previous), evaluate, requested_model,
+                request, evaluate, requested_model,
             )
             manifest.update({"status": "completed", "completed_rounds": len(history)})
         except (matlab.engine.EngineError, matlab.engine.MatlabExecutionError, ValueError, RuntimeError, OSError) as error:

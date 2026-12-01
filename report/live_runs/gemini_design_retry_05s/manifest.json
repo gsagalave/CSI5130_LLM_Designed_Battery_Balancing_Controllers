@@ -1,0 +1,9 @@
+{
+  "status": "completed",
+  "provider": "replay",
+  "requested_model": "replay",
+  "stop_time_s": 0.5,
+  "original_model_sha256": "50be1df395d32b1d8b10f9b15ad97806d64819cecd0a4ef456dbe078f52df739",
+  "evaluator_sha256": "0a007a6e51c8129b99ae77a7a5681410b4e3bdc84e1a1dcf4713d14164c6d6bc",
+  "generated_model_sha256": "39523070c95e2865088178f068cc1d0a52dc1bd6b585deaa883a52ae62e25815"
+}

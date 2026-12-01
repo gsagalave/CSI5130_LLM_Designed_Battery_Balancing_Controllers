@@ -1,0 +1,9 @@
+{
+  "status": "completed",
+  "provider": "gemini",
+  "requested_model": "gemini-3.5-flash-lite",
+  "stop_time_s": 0.002,
+  "original_model_sha256": "50be1df395d32b1d8b10f9b15ad97806d64819cecd0a4ef456dbe078f52df739",
+  "evaluator_sha256": "0a007a6e51c8129b99ae77a7a5681410b4e3bdc84e1a1dcf4713d14164c6d6bc",
+  "generated_model_sha256": "8f4f30b41ced204fd5f0f8b59d450217d3ee49ee4e0285a0c78af026e38b8fca"
+}

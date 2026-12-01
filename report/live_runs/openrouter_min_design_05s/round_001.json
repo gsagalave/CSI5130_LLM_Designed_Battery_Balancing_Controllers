@@ -1,0 +1,50 @@
+{
+  "status": "completed",
+  "instructions": "Replay of a previously saved proposal; no API request.",
+  "max_output_tokens": 4096,
+  "requested_model": "replay",
+  "candidate": {
+    "expression": [
+      "soc",
+      "minimum",
+      "sub",
+      "gain",
+      "mul",
+      "0",
+      "max"
+    ],
+    "gain_amps_per_soc": 10.0,
+    "max_current_amps": 5.0,
+    "explanation": "Request balancing current proportional to how much a cell's SOC exceeds the minimum SOC, capped at max_current_amps."
+  },
+  "actual_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "source_design_sha256": "f10f0a981a5beb838b317685aad1479b9538842a75301cbfafba654012f29917",
+  "metrics": {
+    "gain_amps_per_soc": 10,
+    "max_current_amps": 5,
+    "stop_time_s": 0.5,
+    "initial_soc": [
+      0.8999999999999999,
+      0.78,
+      0.8600000000000001,
+      0.81
+    ],
+    "final_soc": [
+      0.8323900783314043,
+      0.8313903715602615,
+      0.832371873115441,
+      0.8323459481022416
+    ],
+    "final_spread": 0.0009997067711428054,
+    "mean_soc_drop": 0.0053754322226629014,
+    "balance_time_s": 0.03971454865561244,
+    "sustained_balance_time_s": 0.03971454865561244,
+    "warning_count": 0,
+    "warnings": [],
+    "elapsed_seconds": 375.0287985,
+    "soc_logging": "full resolution",
+    "other_logging_decimation": 100,
+    "controller": "candidate"
+  },
+  "simulation_file": "round_001.mat"
+}

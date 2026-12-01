@@ -1,37 +1,72 @@
-# LLM-Designed Battery Balancing Controllers Using a Validated Digital Twin
+# LLM-Assisted Battery Balancing Controller Tuning in Simulink
 
 CSI-4130/5130 Artificial Intelligence - Course Project (Fall 2026)
 Author: Gaurav Agalave
 
-Status: In development. This README serves as the project proposal and will be updated as the work progresses.
+Status: Simulation pilot completed; report and presentation prepared. The
+[recorded presentation and demo are available on YouTube](https://youtu.be/r28ISETP2zA).
 
-Current scope: Simulink is the evaluation model; the proposed Python digital
-twin is deferred. Sections below describe the original proposal, not completed
-features or validated results.
+Current scope: Simulink is the evaluation model. A Python demo wrapper exists
+in `twin/simulator.py`, but it reuses nearby cached results or falls back to a
+heuristic estimate; it is not a physics-based, Simulink-validated digital
+twin. The proposed validated Python twin remains deferred. Sections 4–10 below
+describe the original proposal, not completed features. See the final report
+for the as-built scope and limitations.
 
 ### Current implementation and results
 
-- Implemented: an OpenRouter API parameter-proposal client, an experimental
-  Simulink feedback loop, and offline design/held-out evaluations of a
-  human/Copilot-proposed proportional controller. The LLM tunes its parameters;
-  it does not invent the controller structure or control hardware.
+- Implemented API path: `optimizer.openrouter` makes bounded OpenRouter
+  Responses API requests, validates proposed controller parameters, and is
+  wired into `optimizer.loop` for MATLAB/Simulink feedback rounds. Gemini
+  support uses the same bounded proposal contract and loop. Both clients have
+  offline mocked tests. On November 30, 2026, each provider completed one
+  live proposal and a 0.002-second Simulink smoke test without reported
+  warnings. These short tests demonstrate integration, not controller
+  performance; their records are in the local session, not this repository.
+  The historical held-out results remain unreproducible because
+  their raw records are absent. Parameter mode tunes a fixed controller;
+  structured-design mode also accepts restricted LLM-proposed rules. Neither
+  changes the control hardware.
+- In the matched 0.5-second scenario `[0.90, 0.78, 0.86, 0.81]`, the
+  original threshold rule ended at 3.4146 percentage points of SOC spread
+  and did not reach 1%; NNLS ended at 0.0113 percentage points and sustained
+  the 1% threshold from 0.04055 s. All four live-proposed candidates sustained
+  1% within the interval. See the report for their results, SOC-drop
+  trade-offs, and limitations. Baseline metrics and hashes are archived in
+  [`report/live_runs/matched_baselines_05s`](report/live_runs/matched_baselines_05s);
+  full MATLAB outputs remain in the local session workspace.
 - The frozen 300 A/unit-SOC, 3 A requested-current proposal reached 1% SOC
   spread at 0.040054 s and 0.039713 s in the two held-out simulations. Its
-  final spreads were 0.00608 and 0.00427 percentage points, versus 0.01152
-  and 0.00856 for NNLS. Its mean SOC drops were 1.23651 and 0.87316 points,
-  versus 0.54009 and 0.62380 for NNLS. It had one warning in the first case
-  and none in the second; NNLS had none in either. These are individual
-  simulation results, not evidence of physical safety or energy savings.
-- [Draft report (PDF)](report/draft_report_with_user_instructions.pdf) |
-  [Readable report](report/draft_report.html) |
-  [Presentation and demo guide](demo/presentation_guide.md).
-  To replay the recorded results without an API key, run
-  `python demo\show_results.py`. Regenerate the report HTML with
-  `python report\generate_report.py`.
-- Pending: instructor permission for combining the course projects, author
-  review, and a recorded presentation video. The Python twin, hardware
-  validation, energy/heat metrics, and broader evaluation are not completed.
-  Presentation video: **not yet recorded or linked**.
+  reported final-spread values were 0.00608 and 0.00427, versus 0.01152 and
+  0.00856 for NNLS. Its reported mean SOC drops were 1.23651 and 0.87316
+  points, versus 0.54009 and 0.62380 for NNLS. It had one warning in the first case
+  and none in the second; NNLS had none in either. These are two individual
+  simulation results, not evidence of generalization, physical safety, or
+  energy savings. The evaluator stores SOC differences as fractions, while
+  the summary's displayed scaling needs verification; raw run records are not
+  present in this checkout.
+- [Final report (PDF)](report/LLM-Assisted%20Battery%20Cell%20Balancing%20Controllers.pdf) |
+  [Editable report](report/final_report.md) |
+  [Oakland-themed presentation](presentation/LLM-Assisted%20Battery%20Cell%20Balancing%20Controllers.pptx) |
+  [Recorded presentation and demo (YouTube)](https://youtu.be/r28ISETP2zA) |
+  [Silent demo video](demo/LLM-Assisted%20Battery%20Cell%20Balancing%20Controllers%20-%20Silent%20Demo.mp4) |
+  [Slide-by-slide speaker script](demo/speaker_script.md) |
+  [Recording guide](demo/recording_guide.md).
+  To replay the reported values (not to run a simulation), use
+  `python demo\show_results.py`. Regenerate the PDF and slides with
+  `python report\generate_deliverables.py`. Regenerate the Oakland-themed
+  deck from its template with
+  `python report\generate_deliverables.py --oakland-presentation` and the
+  ECE-style report with `python report\generate_deliverables.py --ece-report`.
+  Regeneration overwrites the corresponding generated file, including any
+  manual PowerPoint edits.
+- Instructor permission to combine the course work has been received.
+  The validated Python twin, hardware validation, energy/heat metrics, and
+  broader evaluation are not completed. The silent demo replays saved results
+  rather than performing a live API call or simulation. The recorded
+  presentation and demo are linked above.
+- To rebuild the documents and slides, install `matplotlib`, `python-pptx`,
+  and `reportlab`, then run `python report\generate_deliverables.py`.
 
 ---
 
@@ -173,132 +208,119 @@ open_system('Battery_Balancing_CSI5130');
 The path addition lasts for the current MATLAB session. The model is a
 working copy of the ECE 5640 model credited below.
 
-### Local browser interface and Gemini
+For the presentation demo, run `python demo\show_results.py` from the
+repository root. This is an offline replay of summary values; it does not run
+MATLAB or generate new simulation data.
 
-The interface can display saved results without an API key, network request, or
-MATLAB simulation. To run new experiments, install MATLAB R2024b with Simulink
-and Simscape Electrical and use a licensed local MATLAB installation.
-On Windows, from the repository root in PowerShell, create an environment
-with Python 3.10–3.12 and start the interface:
+### OpenRouter API and MATLAB feedback loop
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1
-```
-
-Open the local URL printed by Streamlit. If the environment already exists,
-skip the first command. Keep the interface bound to `127.0.0.1`; do not expose
-it to a network. Stop it with Ctrl+C in the terminal. The saved-results
-selector includes the existing rule-based, NNLS, and candidate experiments;
-the full record includes diagnostic details and provenance.
-
-To try Gemini, create an API key in
-[Google AI Studio](https://aistudio.google.com/apikey). A Gemini subscription
-does not necessarily include Gemini API use. **Before making a request**, check
-the API project's billing tier, model availability, rate limits, and current
-[pricing](https://ai.google.dev/gemini-api/docs/pricing). The app cannot verify
-your billing tier; a paid-tier project can incur charges. The fixed model is
-`gemini-3.5-flash-lite`, listed with a free tier in Google's model documentation
-when this integration was written. Availability and pricing can change.
-There is no paid-model fallback.
-
-In the same PowerShell window, enter the key privately; never paste it into
-chat, source files, or version control:
-
-```powershell
-$env:GEMINI_API_KEY = (Get-Credential -UserName 'Gemini' -Message 'Enter your Gemini API key as the password').GetNetworkCredential().Password
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1
-```
-
-For OpenRouter use `OPENROUTER_API_KEY` as shown below. Restart the app after
-setting a key. To run, select the provider, choose the number of rounds and
-stop time, confirm data-sharing permission and free-tier eligibility, and
-click **Run experiment**. Start with one round and 0.002 simulation seconds.
-An experiment may take several minutes per round; do not close its terminal
-while it is running. The app creates a unique folder under `eval\gui_runs`
-with a manifest, round records, and raw MAT files. Refresh the page to view
-new results. Do not select or upload proprietary or sensitive data.
-
-To rerun an already completed LLM proposal without a new API request, select
-its `round_*.json` under **View saved results**, set the stop time under
-**Run this saved proposal**, and click **Run saved proposal**. The default is
-0.5 simulation seconds. This uses the current model and original SOC scenario;
-it can take many minutes. Refresh and select the new `candidate.json` to see
-the results. Its manifest records the source proposal's path and SHA-256 hash,
-as well as the current model and evaluator hashes.
-
-The request sends a fixed description of the existing proportional controller
-and, after the first round, bounded aggregate numerical results to the chosen
-provider. It does not send the Simulink model or source files. Google states
-that free-tier content may be used to improve its products; review
-[Google's terms](https://ai.google.dev/gemini-api/terms) and obtain permission
-before sharing. The key stays in the process environment and is not saved in
-experiment records. Remove it from the terminal afterward:
-
-```powershell
-Remove-Item Env:\GEMINI_API_KEY
-```
-
-The GUI and Gemini client have offline/mock tests; a live Gemini preflight has
-also run for this project. The LLM tunes two parameters of an existing
-controller, not a new algorithm. Limits apply to requested current and do not
-establish hardware safety. The 0.002 s preflight does not establish balancing
-performance.
-
-Gemini can also be used from the command line after the same checks:
-
-```powershell
-.\.venv\Scripts\python.exe -m optimizer.loop --provider gemini --confirm-free-tier --consent-google-data --rounds 1 --stop-time 0.002 --output-dir eval\gemini_preflight
-```
-
-Each command requires a new output directory. Both confirmation flags attest
-to the user's checks; they do not enforce a billing limit.
-
-### OpenRouter parameter proposal
-
-This command requests one bounded parameter proposal. It uses Python 3.10+
-and the standard library; this individual command does not run Simulink.
-Create an OpenRouter API key at
-[OpenRouter](https://openrouter.ai/keys); do not commit or share the key.
-For a PowerShell session, enter it privately in the credential dialog:
+The project includes a Python-standard-library OpenRouter client and a bounded
+LLM-to-Simulink loop. Create an API key at
+[OpenRouter](https://openrouter.ai/keys), check current model availability and
+pricing, and enter the key in PowerShell without putting it in source control:
 
 ```powershell
 $env:OPENROUTER_API_KEY = (Get-Credential -UserName 'OpenRouter' -Message 'Enter your API key as the password').GetNetworkCredential().Password
+```
+
+To request one candidate without running MATLAB:
+
+```powershell
 python -m optimizer.openrouter --output eval\proposal_001.json
 ```
 
-The request uses the free model
-`nvidia/nemotron-3-ultra-550b-a55b:free`; the actual model and available usage
-information are saved. Free model availability and rate limits may vary; there
-is no automatic fallback to a paid model. Each output file must be new; failed
-attempts are recorded instead of overwritten.
+For iterative proposals evaluated by MATLAB/Simulink, use a new output folder:
 
-The request sends a fixed description of the controller and, optionally,
-previous numerical results to OpenRouter; it does not send the model or source
-code. Review information-sharing permissions before using actual results.
-Optional feedback is a JSON array, supplied with `--history path\to\history.json`:
-
-```json
-[
-  {
-    "gain_amps_per_soc": 100,
-    "max_current_amps": 5,
-    "stop_time_s": 0.5,
-    "final_spread": 0.02,
-    "mean_soc_drop": 0.01,
-    "balance_time_s": null,
-    "warning_count": 1
-  }
-]
+```powershell
+python -m optimizer.loop --rounds 1 --stop-time 0.002 --output-dir eval\openrouter_smoke
 ```
 
-`final_spread` is a fraction of SOC, and `balance_time_s` is simulation time;
-use `null` when the threshold was not reached. `mean_soc_drop` is the change
-in mean SOC, not a measurement of energy loss. These values are illustrative,
-not simulation results. The 10 A maximum limits a command and does not ensure
-measured current or hardware safety. Run the offline tests with
-`python -m unittest discover -s tests -p test_openrouter.py`.
+The loop supports 1–10 rounds and stop times up to 0.5 seconds. It requires
+MATLAB R2024b with Simulink/Simscape Electrical, the MATLAB Engine for Python,
+and the local model. The client requests
+`nvidia/nemotron-3-ultra-550b-a55b:free`, validates candidate fields and numeric
+bounds, and records the actual model and response metadata. Availability and
+rate limits can change; there is no fallback to a paid model.
+
+The prompt sends a fixed controller description and, in later rounds,
+aggregate numeric simulation metrics; it does not send the model or source
+files. Do not provide proprietary or sensitive results. The API key remains
+in the process environment and is not written to run records. Remove it when
+finished:
+
+```powershell
+Remove-Item Env:\OPENROUTER_API_KEY
+```
+
+Run the offline client tests with
+`python -m unittest discover -s tests -p test_openrouter.py`; these mock HTTP
+responses and do not require a key or contact OpenRouter. The historical
+two-case results and their raw records remain separate from the live smoke
+tests described above.
+
+### Google Gemini API and MATLAB feedback loop
+
+The Gemini client uses the Gemini Developer API REST endpoint and Python's
+standard library; no Google SDK dependency is required. Set `GEMINI_API_KEY`
+(or `GOOGLE_API_KEY`) in the process environment. The default model is
+`gemini-3.5-flash-lite` and is currently fixed in the client. Verify the
+model's current availability, pricing, and data terms in Google AI Studio
+before running. Free-tier content may be used by Google to improve its
+products.
+
+The loop sends only the fixed controller description and bounded aggregate
+simulation metrics, not the Simulink model or source files. A live Gemini run
+requires explicit billing and data-sharing confirmations:
+
+```powershell
+python -m optimizer.loop --provider gemini --rounds 1 --stop-time 0.002 --output-dir eval\gemini_smoke --confirm-google-billing --consent-google-data
+```
+
+Use a new output directory for each run. The same MATLAB, Simulink, and
+MATLAB Engine prerequisites as the OpenRouter loop apply. Provider, model
+metadata, proposal, simulation output, and metrics are recorded in the run
+folder. To run both providers for a comparison, use separate output folders
+and check each provider's pricing and data terms independently.
+
+### Structured control-law proposals
+
+`optimizer.design_loop` requests one structured control law from either
+provider, validates the proposal, renders a MATLAB Function locally, and
+evaluates it in a copy of the Simulink model. The original model is not
+modified. The generated controller outputs four nonnegative current requests,
+each bounded by the proposed cap; this is not a measured-current or hardware
+safety guarantee.
+
+The expression language supports per-cell SOC, mean/minimum/maximum SOC,
+gain, bounded numeric literals, arithmetic, comparisons, and min/max/abs.
+It can express different stateless control laws, but not iterative solvers
+such as NNLS, controllers with state, or arbitrary MATLAB code. The provider
+does not receive model source code. As with parameter tuning, review the
+provider's data terms and charges before sending a request.
+
+```powershell
+python -m optimizer.design_loop --provider gemini --stop-time 0.002 --output-dir eval\gemini_design --confirm-google-billing --consent-google-data
+python -m optimizer.design_loop --provider openrouter --stop-time 0.002 --output-dir eval\openrouter_design
+```
+
+Each command needs a new output directory and saves the proposal, rendered
+controller, model copy, simulation output, and metrics there. A 0.002-second
+run is an integration smoke test, not a performance comparison. Use the same
+initial conditions and simulation duration when comparing controllers.
+An optional `--reference minimum` requires the expression to use minimum SOC
+and not mean SOC; `--reference mean` does the reverse. This can encourage
+different designs, but does not guarantee their outputs or performance differ.
+To repeat the exact saved proposal without another API request, use for example
+`python -m optimizer.design_loop --design-file eval\gemini_design\round_001.json --stop-time 0.5 --output-dir eval\gemini_design_repeat`.
+Live mean-reference and minimum-reference proposals have been simulated for
+0.002 seconds in copied models. After an interrupted attempt, a 0.5-second
+replay of the Gemini mean-reference proposal completed with final fractional SOC
+spread 0.00783925 and five solver warnings; the minimum-reference OpenRouter
+proposal completed 0.5 seconds with fractional SOC spread 0.000999707 and
+no recorded warnings. These runs are not the historical held-out results.
+Proposal and metric records for the new experiments are archived in
+`report/live_runs`; the large MATLAB time-series files remain in the local
+session workspace and are not included in the repository.
 
 ### Comparison Baselines
 
@@ -406,52 +428,30 @@ On Windows, the loop waits up to 60 seconds for its private MATLAB process
 to exit and reports a cleanup failure if it does not. It does not terminate
 other MATLAB sessions or discard unsaved model changes.
 
-To compare the rule-based and NNLS controllers using the same fixed scenario,
-solver settings, and metrics as the candidate, run:
+To repeat the rule-based and NNLS baselines with the same initial SOC and
+evaluator settings as the live candidates, run from the repository root in
+PowerShell. The output MAT files must not already exist:
 
 ```powershell
-python -m optimizer.compare_baselines --stop-time 0.5 --output-dir eval\baseline_comparison
+matlab -batch "addpath('simulink'); disp(csi_evaluate_candidate(50,2.5,0.5,fullfile(pwd,'rule.mat'),'rule',[0.90 0.78 0.86 0.81]))"
+matlab -batch "addpath('simulink'); disp(csi_evaluate_candidate(50,2.5,0.5,fullfile(pwd,'nnls.mat'),'nnls',[0.90 0.78 0.86 0.81]))"
 ```
 
-The output directory must be new. It records model and evaluator hashes,
-per-controller metrics and raw outputs; each simulation may take many minutes.
+Each command prints metrics and saves the full output; simulations may take
+many minutes. Record the model and evaluator hashes when repeating the test.
 The gain and cap recorded in baseline metrics belong to the inactive candidate
 branch and do not tune the baseline controllers. The 1% crossing and final
 spread are simulation observations, not evidence of hardware safety.
 
-The exploratory experiment protocol is recorded in
-[`eval/experiment_protocol.json`](eval/experiment_protocol.json). It specifies
-two design scenarios and two held-out scenarios, with the candidate-selection
-rule fixed before the held-out run. The two parameter sets came from the
-recorded 0.002 s API feedback preflight; selecting between them is an offline
-design-stage comparison, not further LLM feedback or model training. One
-two held-out cases are insufficient to establish generalization.
-
-The runner also accepts `--controllers candidate`, `--gain`, `--cap`, and
-four `--soc` fractions. For example, reproduce the first design candidate:
-
-```powershell
-python -m optimizer.compare_baselines --stop-time 0.5 --output-dir eval\design2_gain300 --controllers candidate --gain 300 --cap 3 --soc 0.84 0.90 0.80 0.86 --split design
-```
-
-Run the second candidate with gain 1000 and cap 10 in a separate directory.
-Freeze the design choice before using held-out data:
-
-```powershell
-python -m optimizer.select_candidate --protocol eval\experiment_protocol.json --design-results eval\design2_gain300 eval\design2_gain1000 --output eval\design_selection.json
-```
-
-For a held-out candidate run, pass `--split held-out --selection
-eval\design_selection.json` and the selected gain and cap; the runner verifies
-the selection and model/evaluator hashes. The selection rule uses simulation
-warnings, final SOC spread, and mean SOC drop in that order; it does not
-establish physical safety or energy loss.
+The historical held-out scenarios cannot be reproduced from the current
+checkout: their protocol and raw run records are absent. They are separate
+from the matched scenario above.
 
 ## 12. Relationship to Earlier Work
 
-The Simulink battery model and the rule-based and NNLS controllers were built in ECE 5640 (Oakland University, 2026) by Gaurav Agalave, Martin Shoraji and Zhuocheng Han, under Dr. Jun Chen. In this project they are reused only as comparison baselines and as the detailed model for final checks.
+The Simulink battery model and the rule-based and NNLS controllers were built in ECE 5640 (Oakland University, 2026) by Gaurav Agalave, Martin Shoraji and Zhuocheng Han, under Dr. Jun Chen. Instructor permission to combine the course work has been received. The prior model and controllers are credited as prior work and reused for the simulation comparison.
 
-New work for CSI-4130/5130: the Python simulator, the LLM controller designer, the safety check, the BMS Copilot, the optimization baselines, and all experiments and evaluation.
+New work for CSI-4130/5130: an experimental LLM-assisted parameter-proposal workflow and its pilot evaluation in Simulink. The current checkout does not contain the raw evaluation records or several modules referenced by earlier proposal text. The Python demo wrapper in `twin/simulator.py` is heuristic/cache-based, not a validated physics twin. The BMS Copilot, hardware safety validation, energy/heat evaluation, and broader search-baseline experiments remain incomplete.
 
 ## 13. Citations and Acknowledgements
 
